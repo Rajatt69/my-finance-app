@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172b4d">
+  <meta name="description" content="Private offline personal expense tracker">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>My Finance</title>
+  <style>
+    :root{font-family:Inter,Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f6fa;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;padding-bottom:env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit}
+    header{background:#172b4d;color:white;padding:calc(18px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 23px 23px}
+    .wrap{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center}.top h1{font-size:21px;margin:0}
+    .privacy{font-size:10px;letter-spacing:.7px;color:#c3d0e2;background:#ffffff16;padding:7px 9px;border-radius:20px}
+    .label{font-size:12px;color:#c1cde0}.net{margin:18px 0 13px}.net h2{font-size:13px;font-weight:500;margin:0 0 8px;color:#c1cde0}
+    .totals{display:flex;gap:7px;flex-wrap:wrap}.total-chip{background:#ffffff16;border:1px solid #ffffff1f;padding:8px 10px;border-radius:11px;font-size:13px;font-weight:700}
+    .summary{display:grid;grid-template-columns:1fr 1fr;gap:9px}.summary-card{background:#ffffff16;border:1px solid #ffffff20;border-radius:13px;padding:11px}
+    .summary-card .label{font-size:11px}.summary-card .totals{margin-top:6px;display:flex;flex-direction:column;gap:5px}.summary-card .total-chip{border:0;background:transparent;padding:0;font-size:13px}
+    main{max-width:620px;margin:14px auto;padding:0 12px 30px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+    button{border:0;border-radius:12px;padding:12px 13px;font-weight:650;cursor:pointer;touch-action:manipulation}
+    .primary{background:#2457d6;color:white}.secondary{background:#e8eefc;color:#2348a5}.danger{background:#fff0ef;color:#b42318}
+    .panel{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #172b4d08}
+    .panel h2{font-size:15px;margin:0 0 11px}.row{display:flex;gap:9px;align-items:center}.between{justify-content:space-between}
+    label{display:block;font-size:12px;color:#5c6678;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d9deea;border-radius:10px;background:white;color:#172033;min-height:43px}
+    input:focus,select:focus,textarea:focus{outline:2px solid #b9caff;border-color:#6488e8}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hidden{display:none!important}.hint{font-size:11px;color:#788397;line-height:1.45}
+    .transactions{display:flex;flex-direction:column}.tx{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid #eef0f4}.tx:last-child{border:0}
+    .bubble{width:37px;height:37px;flex:0 0 37px;border-radius:12px;background:#eef2fb;display:grid;place-items:center;font-size:17px}
+    .txinfo{flex:1;min-width:0}.txinfo b{display:block;font-size:13px;overflow-wrap:anywhere}.txinfo small{display:block;color:#788397;font-size:10px;margin-top:3px}
+    .amount{font-weight:750;font-size:12px;white-space:nowrap}.income{color:#16834b}.expense{color:#c2413b}
+    .tabs{display:flex;gap:6px;margin:10px 0;overflow:auto}.tabs button{background:#e9edf5;color:#4c5870;padding:9px 12px;font-size:12px;white-space:nowrap}.tabs button.active{background:#172b4d;color:white}
+    .empty{text-align:center;color:#7a8496;padding:18px 8px;font-size:13px}.tools{display:flex;gap:7px;flex-wrap:wrap}.tools button{font-size:11px;padding:10px}
+    .budgetline{height:8px;background:#edf0f5;border-radius:10px;overflow:hidden;margin-top:8px}.budgetline span{display:block;height:100%;background:#4169df;width:0}
+    .break-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #f0f1f4;font-size:12px}.break-row:last-child{border:0}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-title select{max-width:135px;width:auto;min-height:38px;padding:7px}
+    .required{color:#c2413b}.foot{text-align:center;padding:5px 0 16px}.foot .hint{font-size:10px}
+    @media(min-width:520px){main{padding-left:16px;padding-right:16px}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><h1>My Finance</h1><span class="privacy">ON THIS PHONE ONLY</span></div>
+    <section class="net">
+      <h2>Recorded net balance · all time</h2>
+      <div class="totals" id="netTotals"><span class="label">No transactions yet</span></div>
+    </section>
+    <div class="summary">
+      <div class="summary-card"><div class="label">Income this month</div><div class="totals" id="incomeTotals"></div></div>
+      <div class="summary-card"><div class="label">Expenses this month</div><div class="totals" id="expenseTotals"></div></div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="actions">
+    <button class="primary" id="addExpense">＋ Add expense</button>
+    <button class="secondary" id="addIncome">＋ Add income</button>
+  </div>
+  <section class="panel hidden" id="formPanel">
+    <div class="row between"><h2 id="formTitle">Add expense</h2><button class="danger" id="closeForm" type="button">Close</button></div>
+    <form id="txForm">
+      <input type="hidden" id="txType" value="expense">
+      <label for="description">What was this payment for? <span class="required">*</span></label>
+      <input id="description" maxlength="100" placeholder="e.g. Lunch with colleagues, petrol, electricity bill" required>
+      <div class="grid2">
+        <div><label for="amount">Amount <span class="required">*</span></label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 250" required></div>
+        <div><label for="currency">Currency</label><select id="currency"></select></div>
+      </div>
+      <div id="customCurrencyWrap" class="hidden">
+        <label for="customCurrency">3-letter currency code</label>
+        <input id="customCurrency" maxlength="3" minlength="3" autocapitalize="characters" placeholder="e.g. JPY">
+      </div>
+      <div class="grid2">
+        <div><label for="category">Category</label><select id="category"></select></div>
+        <div><label for="date">Date</label><input id="date" type="date" required></div>
+      </div>
+      <label for="method">Payment method</label>
+      <select id="method"><option>UPI</option><option>Cash</option><option>Debit card</option><option>Credit card</option><option>Bank transfer</option><option>Wallet</option><option>Other</option></select>
+      <label for="notes">Additional notes (optional)</label>
+      <textarea id="notes" rows="2" maxlength="250" placeholder="Any extra details"></textarea>
+      <p class="hint">Each transaction is saved in the currency you select. Different currencies are shown separately and are not automatically converted.</p>
+      <button class="primary" style="width:100%;margin-top:8px" type="submit">Save transaction</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Monthly budget · INR only</h2>
+    <label for="budget">Spending limit for this month (₹)</label>
+    <div class="row"><input id="budget" type="number" min="0" step="100" inputmode="decimal" placeholder="e.g. 20000"><button class="secondary" id="saveBudget">Save</button></div>
+    <div class="row between" style="margin-top:10px"><span class="hint">INR expenses this month</span><b id="budgetSpent" style="font-size:13px">₹0</b></div>
+    <div class="budgetline"><span id="budgetBar"></span></div>
+    <p class="hint" id="budgetHint">Set a budget to track your INR spending. Other currencies are tracked separately.</p>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>Spending by category</h2><span class="hint" id="breakdownMonth"></span></div>
+    <div id="breakdown" class="hint">No expenses recorded this month.</div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>Transactions</h2><select id="monthFilter" aria-label="Filter by month"></select></div>
+    <div class="tabs"><button class="active" data-filter="all">All</button><button data-filter="expense">Expenses</button><button data-filter="income">Income</button></div>
+    <label for="search">Search payment purpose</label><input id="search" type="search" placeholder="Search what you paid for...">
+    <div id="transactions" class="transactions"><div class="empty">No transactions yet. Add your first one above.</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Backup & export</h2>
+    <p class="hint">Your transaction records stay in this phone's browser storage. Export a backup regularly, especially before changing phones or clearing browser data.</p>
+    <div class="tools"><button class="secondary" id="exportCsv">Export CSV</button><button class="secondary" id="backup">Download backup</button><button class="secondary" id="restoreBtn">Restore backup</button><input class="hidden" id="restoreFile" type="file" accept="application/json"></div>
+  </section>
+  <div class="foot"><p class="hint">Offline-first · No account · No bank connection · No data sync</p></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
